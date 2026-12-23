@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "handheld_game_system")(type "KiCad")(uri "${KIPRJMOD}/handheld_game_system.kicad_sym")(options "")(descr "Module sockets and power parts"))
+)
