@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Checks that the breadboard joins the same pins as the KiCad schematic.
+"""Checks that the breadboard, and the hardware test's pin numbers, match the KiCad schematic.
 
     python3 hardware/check_wiring.py
 
 Follows every wire in draw.WIRES and every breadboard strip, then compares the
 result with the netlist KiCad exports. Needs kicad-cli.
 """
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path += [HERE, os.path.join(HERE, '..', 'pcb')]
@@ -61,4 +61,13 @@ for net in find(find(tree, 'nets')[0], 'net'):
 for n in want - got: print('KiCad joins, breadboard does not:', sorted(n))
 for n in got - want: print('Breadboard joins, KiCad does not:', sorted(n))
 if got != want: sys.exit(1)
-print(f'OK: {len(draw.WIRES)} wires make the same {len(want)} connections as the KiCad schematic')
+
+# The test program's GPIO numbers. The SD card slot is on the ESP32 board, so KiCad has no wires for it.
+PIN = {'TFT_CS': ('SCREEN', 'CS'), 'TFT_DC': ('SCREEN', 'DC'), 'TFT_RST': ('SCREEN', 'RESET'), 'TFT_MOSI': ('SCREEN', 'SDI'),
+       'TFT_SCK': ('SCREEN', 'SCK'), 'TFT_LED': ('SCREEN', 'LED'), 'JOY_X': ('JOY', 'VRx'), 'JOY_Y': ('JOY', 'VRy'), 'JOY_SW': ('JOY', 'SW'),
+       'AMP_BCLK': ('AMP', 'BCLK'), 'AMP_LRC': ('AMP', 'LRC'), 'AMP_DIN': ('AMP', 'DIN')} | {'BTN_' + n: (n, '2') for n, _ in draw.BUTTONS}
+code = dict(re.findall(r'(\w+) = (\d+)', open(os.path.join(HERE, '..', 'hardware_test', 'src', 'pins.h')).read()))
+assert set(code) == set(PIN) | {'SD_CMD', 'SD_CLK', 'SD_D0'}, 'pins.h has other names than expected'
+bad = [n for n, p in PIN.items() if frozenset({p, ('ESP', code[n])}) not in want]
+if bad: sys.exit(f'pins.h differs from KiCad: {bad}')
+print(f'OK: {len(draw.WIRES)} wires make the same {len(want)} connections as the KiCad schematic, and pins.h matches')

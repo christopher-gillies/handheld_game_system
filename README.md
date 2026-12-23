@@ -2,7 +2,7 @@
 
 A battery-powered handheld built around a Freenove ESP32-S3 board, with a 2.8" color screen, a thumb joystick, five buttons and sound. For use with NES emulator.
 
-**Status:** design only. There is a breadboard version to build and a schematic for a circuit board. Neither has been built or tested on real hardware. There is no board layout, firmware setup or case yet.
+**Status:** design only. There is a breadboard version to build and a schematic for a circuit board. Neither has been built or tested on real hardware. There is no board layout, Retro-Go setup or case yet.
 
 ## Breadboard version
 
@@ -13,6 +13,21 @@ A battery-powered handheld built around a Freenove ESP32-S3 board, with a 2.8" c
 ![Breadboard schematic](hardware/schematic.png)
 
 It uses two half-size breadboards, because the ESP32-S3 board is too wide for one. The battery supply is left out: its parts are too small for a breadboard.
+
+## Hardware test
+
+[`hardware_test/`](hardware_test) checks the finished wiring: screen, buttons, joystick, sound, memory and SD card. It also prints its results over USB, in case the screen is the part that doesn't work. It never writes to the SD card.
+
+![The test at the start, partway and passed](hardware_test/screens.png)
+
+```sh
+cd hardware_test
+pio run -t upload        # needs PlatformIO
+pio device monitor
+sim/run.sh               # runs the logic and draws these screens without a board
+```
+
+It compiles, and its logic passes on a computer. It has not been run on the real board yet.
 
 ## Circuit board schematic
 
@@ -61,7 +76,7 @@ Buttons connect to ground and use the ESP32's own pull-ups.
 ```sh
 python3 hardware/draw.py           # breadboard and schematic drawings (needs Chromium)
 python3 hardware/build_sheet.py    # the build sheet
-python3 hardware/check_wiring.py   # checks that the breadboard matches the KiCad schematic
+python3 hardware/check_wiring.py   # checks the breadboard and the test's pins against the KiCad schematic
 ```
 
 ## Regenerating the KiCad schematic

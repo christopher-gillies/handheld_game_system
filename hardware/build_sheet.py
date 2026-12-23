@@ -37,7 +37,7 @@ B1, B2 = draw.RAIL['L+'] - 30, draw.X(2, 'j') + 34
 PAGES = []
 PAGES.append(('Handheld game system: build sheet',
  f'Breadboard version, powered by USB, for use with NES emulator. {n_wires} wires and no loose components. Work through the pages in order and tick each box. '
- 'Page 1: parts. 2: ESP32 and buttons. 3: checks with a meter. 4: joystick. 5: amp and speaker. 6: screen. 7: first power-up and pin list.',
+ 'Page 1: parts. 2: ESP32 and buttons. 3: checks with a meter. 4: joystick. 5: amp and speaker. 6: screen. 7: first power-up and test program.',
  f'<div class="sch">{draw.schematic()}</div><h2>Step 1. Gather the parts</h2><div class="two"><div>' + table(('Part', 'Details'), [
     ('ESP32-S3 board', 'Freenove WROOM, header pins fitted, with PSRAM (N8R8 or N16R8)'),
     ('Breadboards', '2 half-size, 30 rows each, with rail strips that come off'),
@@ -102,8 +102,6 @@ PAGES.append(('Step 6. Screen',
  + note('<b>Read the names printed on your screen</b> and follow those, not the position. This is the usual order for this module, with VCC at the top when the pins are on the left and you face the screen. Leave the last six pins (SDO and the T_ pins) empty.')
  + note('<b>VCC goes to 5 V</b> (the module makes its own 3.3 V). Everything else on the screen gets 3.3 V signals, so no other screen wire may go to row 20 of board 1.')))
 
-PINS = [('1', 'Joystick SW'), ('4, 5', 'Joystick VRx, VRy'), ('6, 7', 'Buttons A, B'), ('15, 16, 8', 'START, SELECT, OPTION'), ('9, 10', 'Screen DC, CS')]
-PINS2 = [('11, 12', 'Screen SDI (MOSI), SCK'), ('14, 21', 'Screen RESET, LED'), ('41, 42, 18', 'Amp BCLK, LRC, DIN'), ('38, 39, 40', 'microSD: CMD, CLK, D0'), ('13, 17, 47', 'Free')]
 PAGES.append(('Step 7. Last checks and first power-up',
  'USB still unplugged until part B.',
  '<h2>A. Unplugged: look for shorts again</h2><p>Meter on continuity.</p>' + table(('Probe', 'And', 'Should be'), [
@@ -119,19 +117,28 @@ PAGES.append(('Step 7. Last checks and first power-up',
     ('Board 1 h20 (5V)', '4.4 to 5.2 V', '<b>Unplug at once.</b> Wires 21 and 22'),
     ('Board 1 g3 (VRx), then g4 (VRy)', 'About 1.6 V; moves between 0 and 3.3 V with the stick', 'Wires 12 to 15'),
     ('The same, stick pushed all the way', '<b>Never above 3.4 V</b>', '<b>Unplug at once.</b> Wire 12 is on 5 V')])
- + '<h2>C. Software</h2><p>The wiring is finished. The screen stays blank or white, and there is no sound, until software is loaded. This project has no test program or Retro-Go setup yet; '
-   'whoever writes them needs these pin numbers.</p><div class="two"><div>' + plain(('GPIO', 'Goes to'), PINS) + '</div><div>' + plain(('GPIO', 'Goes to'), PINS2) + '</div></div>'
- + '<h2>If something is wrong later</h2>' + plain(('You see', 'Check'), [
+ + '<h2>C. Load the test program</h2><p>Put a FAT32 microSD card in the ESP32 board’s slot. On your computer, in the project’s <code>hardware_test</code> folder:</p>'
+ + plain(('Type this', 'What it does'), [
+    ('<code>pio run -t upload</code>', 'Build and upload. Ends with SUCCESS. If no board is found, use the other USB-C port'),
+    ('<code>pio device monitor</code>', 'Shows the results as text too. Ctrl+C stops it')])
+ + '<h2>D. Run the test</h2><p>Don’t touch the stick while it starts.</p>' + table(('Do this', 'You should get'), [
+    ('Watch the screen', 'Red, green, blue, white, each with its name; then the test page'),
+    ('Press all 5 buttons and the stick', 'Yellow while down, green after. Each plays its own note'),
+    ('Push the stick to all four sides', 'All four names turn green'),
+    ('Read the bottom lines', 'Memory and SD card green, then <b>ALL PASSED</b>')], 'n')
+ + '<h2>If something is wrong</h2>' + plain(('You see', 'Check'), [
     ('Screen fully dark', 'Wires 22, 23 and 29'),
-    ('Lit but blank or white', 'Wires 24 to 28, then the pin numbers in the software'),
+    ('Lit but blank or white', 'Wires 24 to 28'),
     ('No sound', 'Wires 17 to 21, and the terminal screws'),
     ('A button does nothing', 'Its two wires; test it again as on page 3'),
-    ('Joystick press does nothing', 'Wire 16. It needs the ESP32’s pull-up, like the buttons'),
-    ('Games are not found', 'The microSD card must be FAT32 and pushed fully in')])))
+    ('A button stays yellow', 'Its signal wire touches ground'),
+    ('VRx and VRy are red', 'Wires 12 to 15. Both should rest near 2000'),
+    ('UP and DOWN swapped', 'Normal: the module is turned round. Software fixes it later'),
+    ('NO PSRAM FOUND', 'The ESP32 is not an N8R8 or N16R8 version. Retro-Go needs that memory')])))
 
 CSS = '''@page{size:Letter;margin:0}*{box-sizing:border-box}body{margin:0;font:8.6pt/1.22 "Liberation Sans",Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact}
 section{width:8.5in;height:11in;padding:.5in;position:relative;break-after:page;overflow:hidden}section:last-child{break-after:auto}
-h1{font-size:15pt;margin:0 0 3pt}h2{font-size:10.5pt;margin:8pt 0 3pt}.sub{color:#444;margin:0 0 7pt}p{margin:0 0 3pt}
+h1{font-size:15pt;margin:0 0 3pt}h2{font-size:10.5pt;margin:8pt 0 3pt}.sub{color:#444;margin:0 0 7pt}p{margin:0 0 3pt}code{font:8pt "Liberation Mono",monospace}
 table{border-collapse:collapse;width:100%}th{background:#e8e8e8;text-align:left}td,th{padding:2.6pt 3pt;border-bottom:.5pt solid #aaa;vertical-align:middle}
 td.b{width:15pt}td.b i{display:block;width:8.5pt;height:8.5pt;border:.8pt solid #000}.n td:nth-child(2){font-weight:700}table.n td:first-child:not(.b){font-weight:700;white-space:nowrap}
 table.n tr td:first-child:not(.b)+td{font-weight:400}
