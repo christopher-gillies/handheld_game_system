@@ -58,3 +58,7 @@ kicad-cli sch erc pcb/handheld_game_system.kicad_sch
 No games are included. Use homebrew games or copies of cartridges you own.
 
 Not affiliated with or endorsed by Nintendo.
+
+## License
+
+[MIT](LICENSE)
