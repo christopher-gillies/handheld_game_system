@@ -2,9 +2,21 @@
 
 A battery-powered handheld built around a Freenove ESP32-S3 board, with a 2.8" color screen, a thumb joystick, five buttons and sound. For use with NES emulator.
 
-**Status:** schematic only. It passes KiCad's electrical rules check, but it has not been built or tested on real hardware. There is no board layout, firmware setup or case yet.
+**Status:** design only. There is a breadboard version to build and a schematic for a circuit board. Neither has been built or tested on real hardware. There is no board layout, firmware setup or case yet.
 
-## Schematic
+## Breadboard version
+
+29 wires, no loose components, powered by USB. **[Printable build sheet](hardware/build-sheet.pdf)**: parts, step-by-step wiring and meter checks.
+
+![Breadboard layout](hardware/breadboard.png)
+
+![Breadboard schematic](hardware/schematic.png)
+
+It uses two half-size breadboards, because the ESP32-S3 board is too wide for one. The battery supply is left out: its parts are too small for a breadboard.
+
+## Circuit board schematic
+
+This version adds power from 3 AA batteries.
 
 [<img src="docs/pcb/schematic.png" alt="Schematic of the handheld game system" width="800">](docs/pcb/schematic.pdf)
 
@@ -44,7 +56,15 @@ Buttons connect to ground and use the ESP32's own pull-ups.
 - **Screen:** VCC takes 5 V; the signals are 3.3 V. The pin order is the [MSP2807 module's](http://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU:MSP2807). Check it against the labels on yours.
 - **USB:** switch the battery off before plugging in USB.
 
-## Regenerating the schematic
+## Regenerating the breadboard drawings
+
+```sh
+python3 hardware/draw.py           # breadboard and schematic drawings (needs Chromium)
+python3 hardware/build_sheet.py    # the build sheet
+python3 hardware/check_wiring.py   # checks that the breadboard matches the KiCad schematic
+```
+
+## Regenerating the KiCad schematic
 
 The schematic is written by a Python script for KiCad 9, which checks its own wiring before saving:
 
