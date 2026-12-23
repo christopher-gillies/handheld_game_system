@@ -11,6 +11,7 @@
 
 const int BUTTON_PIN[BUTTONS] = {BTN_A, BTN_B, BTN_START, BTN_SELECT, BTN_OPTION, JOY_SW};
 const int NOTE[BUTTONS] = {523, 587, 659, 784, 880, 1047};   // Hz
+const int SCREEN_ROTATION = 3; // use 1 if the picture is upside down
 const int RATE = 22050;
 const int VOLUME = 3000;       // of 32767: quiet, for a small speaker on USB power
 
@@ -81,14 +82,20 @@ void setup() {
   Serial.begin(115200);
   delay(300);
   Serial.println("\nHandheld game system: hardware test");
+  for (int p : {TOUCH_CS, JOY_VCC}) { pinMode(p, OUTPUT); digitalWrite(p, HIGH); }
+  pinMode(JOY_GND, OUTPUT);
+  digitalWrite(JOY_GND, LOW);
   for (int p : BUTTON_PIN) pinMode(p, INPUT_PULLUP);
   pinMode(TFT_LED, OUTPUT);
   digitalWrite(TFT_LED, HIGH);
   SPI.begin(TFT_SCK, -1, TFT_MOSI, -1);
   tft.begin(20000000);         // slower than it can go: kinder to jumper wires
-  tft.setRotation(1);
+  tft.setRotation(SCREEN_ROTATION);
   colorTest();
 
+  pinMode(AMP_SD, OUTPUT);     // GPIO 19 and 20 are the USB port's pins: upload through the UART port
+  digitalWrite(AMP_SD, HIGH);
+  pinMode(20, INPUT);
   i2s.setPins(AMP_BCLK, AMP_LRC, AMP_DIN);
   if (i2s.begin(I2S_MODE_STD, RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO))
     xTaskCreate(soundTask, "sound", 4096, nullptr, 5, nullptr);

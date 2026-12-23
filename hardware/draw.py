@@ -37,9 +37,9 @@ def svg(w, h, b): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 
 
 # ------------------------------------------------------------ positions ---
-BY, N = 400, 30
+BY, N = 230, 30
 STEP = dict(zip('abcdefghij', (0, 1, 2, 3, 4, 7, 8, 9, 10, 11)))   # columns, in 0.1 inch steps
-A1 = 250                               # x of column a, board 1
+A1 = 640                               # x of column a, board 1
 A2 = A1 + 11*P + 10*P                  # board 2: the ESP32's rows are 1.0 inch apart
 RAIL = {'L+': A1 - 4*P + 8, 'L-': A1 - 3*P + 8}
 def X(b, c): return RAIL[c] if c in RAIL else (A1 if b == 1 else A2) + STEP[c]*P
@@ -48,72 +48,52 @@ def Y(r): return BY + r*P
 # Freenove ESP32-S3 WROOM, antenna end first: left row in board 1 column j, right row in board 2 column a
 ESP_L = ['3V3', 'EN', '4', '5', '6', '7', '15', '16', '17', '18', '8', '3', '46', '9', '10', '11', '12', '13', '14', '5V']
 ESP_R = ['TX', 'RX', '1', '2', '42', '41', '40', '39', '38', '37', '36', '35', '0', '45', '48', '47', '21', '20', '19', 'GND']
-AMP = ['LRC', 'BCLK', 'DIN', 'GAIN', 'SD', 'GND', 'VIN']                      # board 2, column j, from row 22
-AMP_ROW = 22
-JOY = ['SW', 'VRy', 'VRx', '+5V', 'GND']                                      # drawn upside down: fewer crossings
+# The amp and the screen plug into the ESP32's own rows, so most of their pins need no wire
+AMP = ['LRC', 'BCLK', 'DIN', 'GAIN', 'SD', 'GND', 'VIN']                      # board 2, column e, rows 15 to 21
+AMP_ROW = 15
 SCREEN = ['VCC', 'GND', 'CS', 'RESET', 'DC', 'SDI', 'SCK', 'LED', 'SDO', 'T_CLK', 'T_CS', 'T_DIN', 'T_DO', 'T_IRQ']
-BUTTONS = [('A', 2), ('B', 7), ('START', 12), ('SELECT', 17), ('OPTION', 22)]  # board 1, legs in b and e, rows r and r+2
-JX, JY, SX, SY = 330, 140, 850, 1150
+SCREEN_ROW = 20                        # board 1, column f, VCC in row 20 and going up
+JOY = ['GND', '+5V', 'VRx', 'VRy', 'SW']                                      # a straight strip of 5 to rows 3 to 7
+# Buttons on board 2: name -> the two columns, signal row, ground row
+BUTTONS = {'START': ('ef', 23, 25), 'SELECT': ('ad', 27, 25), 'A': ('gj', 26, 28), 'B': ('ef', 30, 28)}
+JX, JY = 720, 52
 def XY(end):
     if end[0] == 'JOY': return JX, JY + JOY.index(end[1])*P
-    if end[0] == 'SCREEN': return SX, SY + SCREEN.index(end[1])*P
     return X(end[0], end[1]), Y(end[2])
 
 
 # ---------------------------------------------------------------- wires ---
-F1, E1, E2 = X(1, 'f'), X(1, 'e'), X(2, 'e')
-BUS = Y(N) + 44                        # the lane just below the boards
-def button_wire(row, r, x):            # ESP row -> left, along the gap above the button, down to a
-    return [(x, Y(row)), (x, Y(r-1)), (X(1, 'a'), Y(r-1))]
-def down(x, row, pin): return [(x, Y(row)), (x, XY(('SCREEN', pin))[1])]
-def up(x, row, pin): return [(x, Y(row)), (x, XY(('JOY', pin))[1])]
-
-
-def _g(r, k):
-    a, b = (1, 'a', r+2), (1, 'L-', k)
-    return (a, b, [], BLK, 'black', f'a{r+2} (button)', 'Left − rail', .5)
+I1, E2, BUS = X(1, 'i'), X(2, 'e'), Y(N) + 32
+def joy(k, col, name, frm, t):         # the five run side by side, up and to the left
+    x = I1 + 10 - 9*k
+    return ((1, 'i', 3+k), ('JOY', JOY[k]), [(x, Y(3+k)), (x, JY + k*P)], col, name, frm, t, .5)
 
 
 # (from, to, corner points, color, color name, from in words, to in words, badge position along the wire)
 WIRES = [
-    # Board 1: ground and buttons
-    ((2, 'b', 20), (1, 'L-', 30), [(X(2, 'b'), BUS), (RAIL['L-'], BUS)], BLK, 'black', 'Board 2 b20 (ESP32 GND)', 'Board 1 left − rail', .75),
-    ((1, 'f', 5), (1, 'a', 2), button_wire(5, 2, E1+16), GRN, 'green', 'f5 (GPIO 6)', 'a2 (A)', .75),
-    _g(2, 4),
-    ((1, 'f', 6), (1, 'a', 7), [(X(1, 'a'), Y(6))], GRN, 'green', 'f6 (GPIO 7)', 'a7 (B)', .62),
-    _g(7, 9),
-    ((1, 'f', 7), (1, 'a', 12), button_wire(7, 12, E1+16), GRN, 'green', 'f7 (GPIO 15)', 'a12 (START)', .8),
-    _g(12, 14),
-    ((1, 'f', 8), (1, 'a', 17), button_wire(8, 17, E1+28), GRN, 'green', 'f8 (GPIO 16)', 'a17 (SELECT)', .85),
-    _g(17, 20),
-    ((1, 'f', 11), (1, 'a', 22), button_wire(11, 22, E1+40), GRN, 'green', 'f11 (GPIO 8)', 'a22 (OPTION)', .85),
-    _g(22, 24),
-    # Joystick
-    ((1, 'f', 1), ('JOY', '+5V'), up(F1, 1, '+5V'), ORG, 'orange', '<b>f1 (ESP32 3V3)</b>', 'Joystick <b>+5V</b> pin', .5),
-    ((1, 'L-', 3), ('JOY', 'GND'), [(RAIL['L-'], BY-48), (JX+30, BY-48), (JX+30, JY+4*P)], BLK, 'black', 'Left − rail', 'Joystick GND', .45),
-    ((1, 'f', 3), ('JOY', 'VRx'), up(F1+14, 3, 'VRx'), YEL, 'yellow', 'f3 (GPIO 4)', 'Joystick VRx', .6),
-    ((1, 'f', 4), ('JOY', 'VRy'), up(F1+28, 4, 'VRy'), BRN, 'brown', 'f4 (GPIO 5)', 'Joystick VRy', .7),
-    ((2, 'c', 3), ('JOY', 'SW'), up(X(2, 'c'), 3, 'SW'), PNK, 'pink', 'Board 2 c3 (GPIO 1)', 'Joystick SW', .7),
-    # Amp
-    ((2, 'e', 5), (2, 'f', 22), [(E2+36, Y(5)), (E2+36, Y(22))], LIM, 'lime', 'e5 (GPIO 42)', 'f22 (amp LRC)', .25),
-    ((2, 'e', 6), (2, 'f', 23), [(E2+24, Y(6)), (E2+24, Y(23))], SLT, 'dark gray', 'e6 (GPIO 41)', 'f23 (amp BCLK)', .4),
-    ((1, 'f', 10), (2, 'f', 24), [(F1+42, Y(10)), (F1+42, BY-74), (E2+50, BY-74), (E2+50, Y(24))], GRY, 'gray', '<b>Board 1</b> f10 (GPIO 18)', 'f24 (amp DIN)', .4),
-    ((2, 'e', 20), (2, 'f', 27), [(E2+12, Y(20)), (E2+12, Y(27))], BLK, 'black', 'e20 (ESP32 GND)', 'f27 (amp GND)', .55),
-    ((1, 'f', 20), (2, 'f', 28), [(F1-14, Y(20)), (F1-14, Y(28))], RED, 'red', '<b>Board 1</b> f20 (ESP32 5V)', 'f28 (amp VIN)', .5),
-    # Screen
-    ((1, 'g', 20), ('SCREEN', 'VCC'), down(F1+22, 20, 'VCC'), RED, 'red', 'g20 (ESP32 5V)', 'Screen VCC', .75),
-    ((2, 'c', 20), ('SCREEN', 'GND'), down(X(2, 'c'), 20, 'GND'), BLK, 'black', '<b>Board 2</b> c20 (ESP32 GND)', 'Screen GND', .6),
-    ((1, 'f', 15), ('SCREEN', 'CS'), down(F1+64.5, 15, 'CS'), CYN, 'cyan', 'f15 (GPIO 10)', 'Screen CS', .8),
-    ((1, 'f', 19), ('SCREEN', 'RESET'), down(F1+32.5, 19, 'RESET'), SLT, 'dark gray', 'f19 (GPIO 14)', 'Screen RESET', .77),
-    ((1, 'f', 14), ('SCREEN', 'DC'), down(F1+75, 14, 'DC'), PUR, 'purple', 'f14 (GPIO 9)', 'Screen DC', .85),
-    ((1, 'f', 16), ('SCREEN', 'SDI'), down(F1+54, 16, 'SDI'), GRN, 'green', 'f16 (GPIO 11)', 'Screen SDI (MOSI)', .82),
-    ((1, 'f', 17), ('SCREEN', 'SCK'), down(F1+43, 17, 'SCK'), BLU, 'blue', 'f17 (GPIO 12)', 'Screen SCK', .85),
-    ((2, 'd', 17), ('SCREEN', 'LED'), down(X(2, 'd')+4, 17, 'LED'), PNK, 'pink', '<b>Board 2</b> d17 (GPIO 21)', 'Screen LED', .75),
+    # Power and ground
+    ((2, 'b', 20), (1, 'i', 19), [(X(2, 'b'), Y(22)), (I1-11, Y(22)), (I1-11, Y(19))], BLK, 'black', 'Board 2 b20 (ESP32 GND)', '<b>Board 1</b> i19 (screen GND)', .5),
+    ((1, 'i', 20), (2, 'b', 21), [(I1, Y(23)), (X(2, 'b'), Y(23))], RED, 'red', '<b>Board 1</b> i20 (ESP32 5V)', 'Board 2 b21 (amp VIN)', .5),
+    # Buttons
+    ((2, 'c', 20), (2, 'g', 25), [(X(2, 'c'), Y(21.9)), (X(2, 'g'), Y(21.9))], BLK, 'black', 'c20 (ESP32 GND)', 'g25 (START, SELECT)', .8),
+    ((1, 'h', 19), (2, 'a', 28), [(X(1, 'h'), Y(28))], BLK, 'black', '<b>Board 1</b> h19 (ground)', 'Board 2 a28 (A, B)', .6),
+    ((2, 'e', 3), (2, 'd', 23), [(A2+53, Y(3)), (A2+53, Y(23))], PUR, 'purple', 'e3 (GPIO 1)', 'd23 (START)', .3),
+    ((2, 'e', 5), (2, 'f', 26), [(A2+63, Y(5)), (A2+63, Y(22.35)), (X(2, 'g')+11, Y(22.35)), (X(2, 'g')+11, Y(26))], GRN, 'green', 'e5 (GPIO 42)', 'f26 (A)', .35),
+    ((2, 'e', 6), (2, 'j', 30), [(A2+73, Y(6)), (A2+73, Y(22.8)), (X(2, 'j')+34, Y(22.8)), (X(2, 'j')+34, Y(30))], BLU, 'blue', 'e6 (GPIO 41)', 'j30 (B)', .4),
+    ((1, 'i', 9), (2, 'e', 27), [(I1+12, Y(9)), (I1+12, Y(29)), (X(2, 'd')+8, Y(29)), (X(2, 'd')+8, Y(27))], CYN, 'cyan', '<b>Board 1</b> i9 (GPIO 17)', 'Board 2 e27 (SELECT)', .6),
+    # Joystick: one flat strip, in the module's own order
+    joy(0, BLK, 'black', 'i3 (GPIO 4)', 'Joystick GND'),
+    joy(1, ORG, 'orange', 'i4 (GPIO 5, 3.3 V)', 'Joystick +5V'),
+    joy(2, YEL, 'yellow', 'i5 (GPIO 6)', 'Joystick VRx'),
+    joy(3, BRN, 'brown', 'i6 (GPIO 7)', 'Joystick VRy'),
+    joy(4, PNK, 'pink', 'i7 (GPIO 15)', 'Joystick SW'),
 ]
-GROUPS = {'buttons': range(1, 12), 'joystick': range(12, 17), 'amp': range(17, 22), 'screen': range(22, 30)}
+GROUPS = {'power': range(1, 3), 'buttons': range(3, 9), 'joystick': range(9, 14)}
 _holes = [e for w in WIRES for e in w[:2]]
-assert len(set(_holes)) == len(_holes), 'two wires share a hole'
-assert not any(e[1] in RAIL and e[2] % 6 == 1 for e in _holes), 'a wire ends where the rail has no hole'
+_holes += [(2, 'e', AMP_ROW+i) for i in range(7)] + [(1, 'f', SCREEN_ROW-i) for i in range(14)]
+_holes += [(2, c, r) for cols, *rows in BUTTONS.values() for c in cols for r in rows]
+_holes += [(1, 'j', r) for r in range(1, 21)] + [(2, 'a', r) for r in range(1, 21)]
+assert len(set(_holes)) == len(_holes), 'two things share a hole'
 
 
 # --------------------------------------------------------------- pictures ---
@@ -135,45 +115,48 @@ def esp():
     s = R(x0-9, Y(1)-14, x1-x0+18, 19*P+28, '#1b1b1f', '#000', 5) + R(m-78, Y(1)-3*P, 156, 9*P, '#c4c4c4', '#777', 3)
     s += R(m-78, Y(1)-3*P, 156, 2.3*P, '#222', '#000', 3) + T(m, Y(1)-1.7*P, 'antenna', 12, 'middle', c='#ddd')
     s += T(m, Y(4), 'ESP32-S3', 16, 'middle', '700') + T(m, Y(5), 'WROOM', 13, 'middle') + T(m, Y(9), 'Freenove', 14, 'middle', '700', '#fff')
+    s += C(m+52, Y(15), 9, '#ddd', '#777') + T(m+36, Y(15)+4, 'BOOT = OPTION', 10, 'end', '700', '#fff')
     for k in (-42, 42): s += R(m+k-27, Y(18)-6, 54, 2.6*P+12, '#b5b5b5', '#666', 4) + T(m+k, Y(19)+8, 'USB-C', 11, 'middle', '700')
-    used = {e[2] for w in WIRES for e in w[:2] if e[0] == 1 and e[1] in 'fghi'}, {e[2] for w in WIRES for e in w[:2] if e[0] == 2 and e[1] in 'abcde'}
-    for names, x, a, k, u in ((ESP_L, x0, 'start', 9, used[0]), (ESP_R, x1, 'end', -9, used[1])):
+    for names, x, a, k, off in ((ESP_L, x0, 'start', 9, {'EN', '16', '18', '8', '3'}), (ESP_R, x1, 'end', -9, {'TX', 'RX', '2', '40', '39', '38', '37', '36', '35', '0', '45', '20'})):
         for i, n in enumerate(names, 1):
-            on = i in u
+            on = n not in off
             s += C(x, Y(i), 4.5, '#e0b040' if on else '#8a8f96') + T(x+k, Y(i)+4, n, 11, a, '700' if on else '400', '#fff' if on else '#a5a5ad')
     return s
 
 
-def button(name, r):
-    x, y = X(1, 'b'), Y(r); s = ''
-    for c in 'be':
-        for q in (r, r+2): s += C(X(1, c), Y(q), 4.5, '#ddd', '#555')
+def button(name):
+    cols, r1, r2 = BUTTONS[name]; x, y = X(2, cols[0]), Y(min(r1, r2))
+    s = ''.join(C(X(2, c), Y(q), 4.5, '#ddd', '#555') for c in cols for q in (r1, r2))
     return s + R(x+4, y-4, 3*P-8, 2*P+8, '#3a3f47', '#111', 5) + C(x+1.5*P, y+P, 19, '#e8e2d0', '#999') + T(x+1.5*P, y+P+3.5, name, 9 if len(name) > 1 else 15, 'middle', '700')
 
 
 def joystick():
-    s = R(JX-150, JY-24, 164, 5*P+26, '#24262b', '#000', 8) + C(JX-95, JY+2*P, 44, '#3b3e45', '#111', 2) + C(JX-95, JY+2*P, 25, '#54585f', '#222', 2)
+    s = R(JX-150, JY-20, 164, 5*P+18, '#24262b', '#000', 8) + C(JX-95, JY+2*P, 40, '#3b3e45', '#111', 2) + C(JX-95, JY+2*P, 23, '#54585f', '#222', 2)
     for i, n in enumerate(JOY): s += C(JX, JY+i*P, 5, '#e0b040') + T(JX-10, JY+i*P+4, n, 11, 'end', '700', '#fff')
-    return s + T(JX-68, JY-34, 'Joystick (drawn upside down)', 14, 'middle', '700')
+    return s + T(JX-160, JY+2*P+5, 'Joystick', 14, 'end', '700')
 
 
 def amp():
-    x, y = X(2, 'j'), Y(AMP_ROW); s = R(x-10, y-22, 170, 7*P+20, '#3b2466', '#221340', 8)
+    x, y = E2, Y(AMP_ROW); s = R(x-10, y-14, 170, 7*P+6, '#3b2466', '#221340', 8)
     for i, n in enumerate(AMP):
-        u = n not in ('GAIN', 'SD'); s += C(x, y+i*P, 5, '#e0b040' if u else '#8a8f96') + T(x+11, y+i*P+4, n, 11, c='#fff' if u else '#a99cc4', w='700' if u else '400')
+        u = n != 'GAIN'; s += C(x, y+i*P, 5, '#e0b040' if u else '#8a8f96') + T(x+11, y+i*P+4, n, 11, c='#fff' if u else '#a99cc4', w='700' if u else '400')
     s += T(x+82, y+30, 'MAX98357A', 12, 'middle', '700', '#fff') + T(x+78, y+46, 'I2S amp', 12, 'middle', c='#fff')
-    e, q = x+138, x+250; s += R(e-14, y+36, 34, 62, '#2f9e4f', '#1b6430', 3)
+    e, q = x+138, x+270; s += R(e-14, y+36, 34, 62, '#2f9e4f', '#1b6430', 3)
     for k, t, c in ((52, '−', BLK), (82, '+', RED)): s += C(e+3, y+k, 7, '#ccc', '#666') + T(e-22, y+k+5, t, 15, 'middle', '700', '#fff') + L([(e+3, y+k), (q, y+k)], c, 4)
     return s + R(q-46, y+10, 92, 114, '#1a1a1a', '#000', 6) + C(q, y+67, 38, '#333', '#555') + C(q, y+67, 22, '#c4c8cc', '#888') + T(q, y+144, 'Speaker, 4–8 Ω', 13, 'middle', '700')
 
 
-def screen():
-    s = R(SX-16, SY-46, 520, 14*P+70, '#c5302b', '#7d1916', 10)
-    for x, y in ((SX+16, SY-28), (SX+16, SY+14*P+6), (SX+488, SY-28), (SX+488, SY+14*P+6)): s += C(x, y, 8, '#fff', '#7d1916')
+def screen():     # real size on the breadboard's scale: 86 x 50 mm, pins 2.1 mm from the edge
+    x, y0 = X(1, 'f'), Y(SCREEN_ROW-13); k = P/2.54
+    r, w, t, h = x+2.1*k, 86*k, y0-8.5*k, 50*k; l = r-w
+    s = R(l, t, w, h, '#c5302b', '#7d1916', 8)
+    for a in (l+4*k, r-3.3*k):
+        for b in (t+3.3*k, t+h-3.3*k): s += C(a, b, 9, '#fff', '#7d1916')
     for i, n in enumerate(SCREEN):
-        u = i < 8; s += C(SX, SY+i*P, 5, '#e0b040' if u else '#8a8f96') + T(SX+11, SY+i*P+4, n, 11, c='#fff' if u else '#f0b5b2', w='700' if u else '400')
-    a, b = SX+72, SY-32; s += R(a, b, 392, 14*P+42, '#0b0b0b', '#eee', 3, 5)
-    return s + T(a+196, b+160, '2.8" screen, 320x240', 24, 'middle', '700', '#4dbeff') + T(a+196, b+190, 'ILI9341, SPI (front view)', 16, 'middle', c='#bbb')
+        u = i < 8; y = Y(SCREEN_ROW-i)
+        s += C(x, y, 5, '#e0b040' if u else '#8a8f96') + T(x-9, y+4, n, 11, 'end', c='#fff' if u else '#f0b5b2', w='700' if u else '400')
+    a, b = l+7*k, t+2; s += R(a, b, 69*k, h-4, '#0b0b0b', '#eee', 3, 4)
+    return s + T(a+34*k, b+190, '2.8" screen, 320x240', 26, 'middle', '700', '#4dbeff') + T(a+34*k, b+222, 'ILI9341. Its 14 pins plug straight into column f, rows 7 to 20,', 14, 'middle', c='#bbb') + T(a+34*k, b+242, 'next to the ESP32. It covers most of board 1.', 14, 'middle', c='#bbb')
 
 
 def path(w): return [XY(w[0]), *w[2], XY(w[1])]
@@ -185,7 +168,7 @@ def along(p, t):
     return p[-1]
 
 
-PARTS = {'boards': lambda: board(1) + board(2), 'esp': esp, 'buttons': lambda: ''.join(button(*b) for b in BUTTONS),
+PARTS = {'boards': lambda: board(1) + board(2), 'esp': esp, 'buttons': lambda: ''.join(button(b) for b in BUTTONS),
          'joystick': joystick, 'amp': amp, 'screen': screen}
 
 
@@ -204,19 +187,15 @@ def picture(bold=(), faint=(), parts=PARTS, badges=False):
 
 def breadboard():
     s = T(35, 42, 'Handheld game system: breadboard layout', 24, w='700')
-    s += T(35, 66, f'{len(WIRES)} wires, no loose components. Powered by USB. For use with NES emulator.', 14, c='#444')
-    s += picture(range(1, len(WIRES)+1))
-    s += tag(F1+60, JY+3*P+4, '3.3 V, although the pin says +5V', ORG)
-    s += T(X(1, 'b'), BY-26, 'Board 1', 16, w='700') + T(X(2, 'g'), BY-26, 'Board 2', 16, w='700')
-    y = BUS + 50
-    for t in ('Two half-size breadboards. Take off the', 'power rail strips between them, so the', 'ESP32 can reach across the gap.', '',
-              'Orange is 3.3 V and red is 5 V. They must', 'never touch.', '', 'Games go in the microSD slot on the', 'ESP32 board. It needs no wires.'):
+    s += T(35, 66, f'{len(WIRES)} wires, no loose components.', 14, c='#444') + T(35, 86, 'Powered by USB. For use with NES emulator.', 14, c='#444')
+    s += picture(range(1, len(WIRES)+1), parts=('boards', 'screen', 'esp', 'buttons', 'joystick', 'amp'))
+    s += T(X(2, 'f'), BY-28, 'Board 2', 16, w='700') + T(RAIL['L+']-32, Y(30)+4, 'Board 1', 16, 'end', '700')
+    y = Y(26)
+    for t in ('Load the test program before plugging in the screen:', 'other programs could drive a pin that is grounded here.', '',
+              'Take off the rail strips between the two boards, so the', 'ESP32 can reach across. Rest the free end of the screen', 'on something of the same height.', '',
+              'The amp uses the ESP32’s USB pins. Use the USB-C port', 'where the test program’s text appears, never the other one.'):
         s += T(35, y, t, 14); y += 21
-    y += 12
-    for i, (n, c) in enumerate((('5 V', RED), ('3.3 V', ORG), ('Ground', BLK), ('Buttons, SDI', GRN), ('SCK', BLU), ('DC', PUR), ('CS', CYN),
-                                ('RESET, BCLK', SLT), ('LED, SW', PNK), ('VRx', YEL), ('VRy', BRN), ('LRC', LIM), ('DIN', GRY))):
-        x0, y0 = 35 + 170*(i % 2), y + 22*(i//2); s += L([(x0, y0), (x0+26, y0)], c, 5) + T(x0+34, y0+5, n, 14)
-    return svg(1390, 1530, s)
+    return svg(1540, 1010, s)
 
 
 # -------------------------------------------------------- plain schematic ---
@@ -228,30 +207,30 @@ def schematic():
     s = T(35, 42, 'Handheld game system: schematic', 24, w='700') + T(35, 66, 'Breadboard version, powered by USB. For use with NES emulator.', 14, c='#444')
     ux, uw = 540, 220
     s += R(ux, 150, uw, 770, '#eef8fa', '#111', 2, 2.2) + T(ux-8, 142, 'U1', 16, 'end', '700')
-    s += T(ux+142, 608, 'ESP32-S3', 18, 'middle', '700') + T(ux+142, 630, 'Freenove WROOM', 13, 'middle') + T(ux+142, 652, 'microSD slot built in', 12, 'middle', c='#444') + T(ux+142, 669, '(GPIO 38, 39, 40)', 12, 'middle', c='#444')
-    s += rail(ux+60, 150, '+5V') + T(ux+60, 170, '5V', 14, 'middle') + rail(ux+160, 150, '+3.3V') + T(ux+160, 170, '3V3', 14, 'middle')
+    s += T(ux+142, 630, 'ESP32-S3', 18, 'middle', '700') + T(ux+142, 652, 'Freenove WROOM', 13, 'middle') + T(ux+142, 674, 'microSD slot built in', 12, 'middle', c='#444') + T(ux+142, 691, '(GPIO 38, 39, 40)', 12, 'middle', c='#444')
+    s += rail(ux+60, 150, '+5V') + T(ux+60, 170, '5V', 14, 'middle')
     s += gnd(ux+uw/2, 920) + T(ux+uw/2, 910, 'GND', 14, 'middle') + T(ux+uw/2, 972, 'Powered by its USB port', 12, 'middle', c='#444')
     # joystick
-    s += R(110, 200, 170, 190, '#fdf3f8', '#111', 2, 2.2) + T(280, 190, 'JOY1', 16, 'end', '700') + T(165, 300, 'Joystick', 15, 'middle', '700')
-    s += rail(150, 200, '+3.3V') + T(150, 220, '+5V pin', 12, 'middle') + gnd(195, 390) + T(195, 380, 'GND', 13, 'middle')
-    for y, a, b in ((245, 'VRx', '4'), (295, 'VRy', '5'), (345, 'SW', '1')):
+    s += R(110, 190, 170, 270, '#fdf3f8', '#111', 2, 2.2) + T(280, 180, 'JOY1', 16, 'end', '700') + T(165, 330, 'Joystick', 15, 'middle', '700')
+    for y, a, b in ((225, 'GND', '4'), (275, '+5V', '5'), (325, 'VRx', '6'), (375, 'VRy', '7'), (425, 'SW', '15')):
         s += L([(280, y), (ux, y)]) + T(272, y+5, a, 13, 'end') + T(ux+9, y+5, 'GPIO '+b, 14)
+    s += T(410, 217, 'held at 0 V', 12, 'middle', c='#444') + T(410, 267, 'held at 3.3 V', 12, 'middle', c='#444')
     # buttons
-    for i, (n, g) in enumerate((('A', '6'), ('B', '7'), ('START', '15'), ('SELECT', '16'), ('OPTION', '8'))):
-        y = 500 + 88*i
+    for i, (n, g) in enumerate((('A', '42'), ('B', '41'), ('START', '1'), ('SELECT', '17'), ('OPTION', '0'))):
+        y = 530 + 84*i
         s += L([(ux, y), (350, y)]) + C(346, y, 4, '#fff', '#111', 2) + C(300, y, 4, '#fff', '#111', 2) + L([(296, y), (230, y)]) + gnd(230, y)
         s += L([(298, y-12), (348, y-12)], w=3) + L([(323, y-12), (323, y-24)]) + T(323, y-32, n, 15, 'middle', '700') + T(ux+9, y+5, 'GPIO '+g, 14)
-    s += T(110, 940, 'The buttons use the pull-ups inside the ESP32.', 12, c='#444')
+    s += T(110, 940, 'OPTION is the ESP32 board’s own BOOT button. All use the ESP32’s pull-ups.', 12, c='#444')
     # screen
     s += R(980, 180, 230, 390, '#fffbea', '#111', 2, 2.2) + T(1210, 170, 'LCD1', 16, 'end', '700') + T(1140, 350, 'ILI9341', 15, 'middle', '700') + T(1140, 370, '2.8" screen', 13, 'middle') + T(1140, 388, '320x240 SPI', 12, 'middle')
     s += rail(1030, 180, '+5V') + T(1030, 200, 'VCC', 13, 'middle') + gnd(1095, 570) + T(1095, 560, 'GND', 13, 'middle')
-    for i, (g, n) in enumerate((('10', 'CS'), ('14', 'RESET'), ('9', 'DC'), ('11', 'SDI (MOSI)'), ('12', 'SCK'), ('21', 'LED'))):
-        y = 240 + 52*i; s += L([(ux+uw, y), (980, y)]) + T(ux+uw-9, y+5, 'GPIO '+g, 14, 'end') + T(989, y+5, n, 13)
-    s += T(980, 628, 'Touch pins and SDO are not used.', 12, c='#444')
+    for i, (g, n) in enumerate((('13', 'CS'), ('12', 'RESET'), ('11', 'DC'), ('10', 'SDI (MOSI)'), ('9', 'SCK'), ('46', 'LED'), ('18', 'T_CS'))):
+        y = 235 + 47*i; s += L([(ux+uw, y), (980, y)]) + T(ux+uw-9, y+5, 'GPIO '+g, 14, 'end') + T(989, y+5, n, 13)
+    s += T(980, 628, 'GPIO 18 holds T_CS high, so touch stays off.', 12, c='#444')
     # amp
-    s += R(980, 720, 170, 150, '#f4effb', '#111', 2, 2.2) + T(975, 712, 'U2', 16, 'end', '700') + T(1082, 790, 'MAX98357A', 14, 'middle', '700') + T(1082, 808, 'I2S amp', 12, 'middle')
-    s += rail(1065, 720, '+5V') + T(1065, 738, 'VIN', 13, 'middle') + gnd(1065, 870) + T(1065, 862, 'GND', 13, 'middle')
-    for y, g, n in ((755, '42', 'LRC'), (795, '41', 'BCLK'), (835, '18', 'DIN')): s += L([(ux+uw, y), (980, y)]) + T(ux+uw-9, y+5, 'GPIO '+g, 14, 'end') + T(987, y+5, n, 13)
+    s += R(980, 720, 170, 175, '#f4effb', '#111', 2, 2.2) + T(975, 712, 'U2', 16, 'end', '700') + T(1082, 790, 'MAX98357A', 14, 'middle', '700') + T(1082, 808, 'I2S amp', 12, 'middle')
+    s += rail(1065, 720, '+5V') + T(1065, 738, 'VIN', 13, 'middle') + gnd(1065, 895) + T(1065, 887, 'GND', 13, 'middle')
+    for y, g, n in ((750, '48', 'LRC'), (785, '47', 'BCLK'), (820, '21', 'DIN'), (855, '19', 'SD')): s += L([(ux+uw, y), (980, y)]) + T(ux+uw-9, y+5, 'GPIO '+g, 14, 'end') + T(987, y+5, n, 13)
     s += T(1142, 768, '+', 16, 'end', '700') + T(1142, 828, '−', 16, 'end', '700') + L([(1150, 762), (1230, 762), (1230, 780)]) + L([(1150, 822), (1230, 822), (1230, 805)])
     s += R(1218, 778, 24, 30, '#fff', '#111', 0, 2.2) + '<path d="M1242,778 L1270,756 V830 L1242,808 Z" fill="#fff" stroke="#111" stroke-width="2.2"/>' + T(1258, 735, 'LS1', 16, 'middle', '700') + T(1250, 853, 'Speaker, 4–8 Ω', 13, 'middle')
     return svg(1330, 1000, s)

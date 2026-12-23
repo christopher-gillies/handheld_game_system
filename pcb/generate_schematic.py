@@ -137,13 +137,13 @@ def get_symbol(lib_id):
 SOCKET = "Connector_PinSocket_2.54mm:PinSocket_1x%02d_P2.54mm_Vertical"
 R0805, C0805 = "Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric"
 EX, EY = 157.48, 81.28               # J2 (3V3 row); J1 sits beside it
-AX, AY = 243.84, 91.44               # amp
-SX, SY = 111.76, 139.7               # screen
+AX, AY = 243.84, 116.84              # amp
+SX, SY = 111.76, 129.54              # screen, upside down: its pins line up with the ESP32's
 UP = {"Reference": (3.81, -1.27), "Value": (5.08, 1.27)}
 
-# Buttons, top to bottom: ref, name on the case, GPIO, x of the wire's riser
-BUTTONS = [("SW3", "A", "6", 66.04), ("SW4", "B", "7", 71.12), ("SW5", "START", "15", 76.2),
-           ("SW6", "SELECT", "16", 81.28), ("SW7", "OPTION", "8", 86.36)]
+# Buttons, top to bottom: ref, name on the case, ESP32 row, GPIO. GPIO 0 is also the ESP32 board's BOOT button.
+BUTTONS = [("SW3", "A", "J1", "42"), ("SW4", "B", "J1", "41"), ("SW5", "START", "J1", "1"),
+           ("SW6", "SELECT", "J2", "17"), ("SW7", "OPTION", "J1", "0")]
 
 PARTS = {
     "J2": ("handheld_game_system:ESP_Left", "ESP32-S3 left 1x20 F", SOCKET % 20, "",
@@ -151,20 +151,20 @@ PARTS = {
     "J1": ("handheld_game_system:ESP_Right", "ESP32-S3 right 1x20 F", SOCKET % 20, "",
            (EX + 20.32, EY), 0, None, {"Reference": (-1.27, -2.54), "Value": None}),
     "J3": ("handheld_game_system:Screen", "Screen 1x14 F", SOCKET % 14, "",
-           (SX, SY), 0, None, {"Reference": (-1.27, -2.54), "Value": None}),
+           (SX, SY), 0, "x", {"Reference": (-1.27, 2.54), "Value": None}),
     "J5": ("handheld_game_system:Joystick", "Joystick 1x5 F", SOCKET % 5, "",
-           (40.64, EY), 0, None, {"Reference": (-1.27, -2.54), "Value": None}),
+           (40.64, EY + 2 * G), 0, None, {"Reference": (-1.27, -2.54), "Value": None}),
     "J4": ("handheld_game_system:Amp", "Amp 1x7 F", SOCKET % 7, "C22373893",
            (AX, AY), 0, None, {"Reference": (1.27, -2.54), "Value": None}),
     "J6": ("Connector_Generic:Conn_01x02", "From amp 1x2 F", SOCKET % 2, "C22373888",
-           (246.38, 121.92), 0, "y", {"Reference": (0, -2.54), "Value": (0, 5.08)}),
+           (246.38, 96.52), 0, "y", {"Reference": (0, -2.54), "Value": (0, 5.08)}),
     "J7": ("Connector_Generic:Conn_01x02", "Speaker (JST PH)",
            "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", "C131337",
-           (269.24, 121.92), 0, None, {"Reference": (0, -2.54), "Value": (-2.54, 5.08)}),
+           (269.24, 96.52), 0, None, {"Reference": (0, -2.54), "Value": (-2.54, 5.08)}),
     "C1": ("Device:C", "100nF", C0805, "C49678", (195.58, 147.32), 0, None, UP),
     "C2": ("Device:C", "22uF", C0805, "C45783", (215.9, 147.32), 0, None, UP),
-    "C3": ("Device:C", "22uF", C0805, "C45783", (236.22, 147.32), 0, None, UP),
-    "C4": ("Device:C", "100nF", C0805, "C49678", (256.54, 147.32), 0, None, UP),
+    "C3": ("Device:C", "22uF", C0805, "C45783", (246.38, 147.32), 0, None, UP),
+    "C4": ("Device:C", "100nF", C0805, "C49678", (264.16, 147.32), 0, None, UP),
     # Battery: reverse protection, switch, boost to 5 V (as on the PitchDetector board)
     "J8": ("Connector:Screw_Terminal_01x02", "Battery 3xAA 4.5V",
            "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal",
@@ -184,24 +184,24 @@ PARTS = {
     "C8": ("Device:C", "22uF", C0805, "C45783", (144.78, 54.61), 0, None, UP),
     "C9": ("Device:C", "22uF", C0805, "C45783", (157.48, 54.61), 0, None, UP),
 }
-for _i, (_ref, _name, _g, _x) in enumerate(BUTTONS):
+for _i, (_ref, _name, _row, _g) in enumerate(BUTTONS):
     PARTS[_ref] = ("Switch:SW_Push", _name, "Button_Switch_SMD:SW_SPST_PTS645", "C127509",
-                   (55.88, 101.6 + 10.16 * _i), 0, None, {"Reference": (0, -3.81), "Value": (0, 2.54)})
+                   (55.88, 106.68 + 10.16 * _i), 0, None, {"Reference": (0, -3.81), "Value": (0, 2.54)})
 
 # Which pins share a net (the circuit). Pins by symbol pin name or number.
 NETS = {
-    "JOY_X": [("J5", "VRx"), ("J2", "GPIO4")],
-    "JOY_Y": [("J5", "VRy"), ("J2", "GPIO5")],
-    "JOY_SW": [("J5", "SW"), ("J1", "GPIO1")],
-    "TFT_CS": [("J3", "CS"), ("J2", "GPIO10")],
-    "TFT_RST": [("J3", "RESET"), ("J2", "GPIO14")],
-    "TFT_DC": [("J3", "DC"), ("J2", "GPIO9")],
-    "TFT_MOSI": [("J3", "SDI"), ("J2", "GPIO11")],
-    "TFT_SCK": [("J3", "SCK"), ("J2", "GPIO12")],
-    "TFT_BL": [("J3", "LED"), ("J1", "GPIO21")],
-    "LRC": [("J1", "GPIO42"), ("J4", "LRC")],
-    "BCLK": [("J1", "GPIO41"), ("J4", "BCLK")],
-    "DIN": [("J2", "GPIO18"), ("J4", "DIN")],
+    "JOY_X": [("J5", "VRx"), ("J2", "GPIO6")],
+    "JOY_Y": [("J5", "VRy"), ("J2", "GPIO7")],
+    "JOY_SW": [("J5", "SW"), ("J2", "GPIO15")],
+    "TFT_CS": [("J3", "CS"), ("J2", "GPIO13")],
+    "TFT_RST": [("J3", "RESET"), ("J2", "GPIO12")],
+    "TFT_DC": [("J3", "DC"), ("J2", "GPIO11")],
+    "TFT_MOSI": [("J3", "SDI"), ("J2", "GPIO10")],
+    "TFT_SCK": [("J3", "SCK"), ("J2", "GPIO9")],
+    "TFT_BL": [("J3", "LED"), ("J2", "GPIO46")],
+    "LRC": [("J1", "GPIO48"), ("J4", "LRC")],
+    "BCLK": [("J1", "GPIO47"), ("J4", "BCLK")],
+    "DIN": [("J1", "GPIO21"), ("J4", "DIN")],
     "SPK1": [("J6", "1"), ("J7", "1")],
     "SPK2": [("J6", "2"), ("J7", "2")],
     "BAT+": [("J8", "1"), ("Q1", "D")],
@@ -216,8 +216,8 @@ NETS = {
             ("C7", "2"), ("SW2", "OFF"), ("U2", "GND"), ("R5", "2"), ("C8", "2"), ("C9", "2"),
             ("C1", "2"), ("C2", "2"), ("C3", "2"), ("C4", "2")],
 }
-for _ref, _name, _g, _x in BUTTONS:
-    NETS["BTN_" + _name] = [(_ref, "2"), ("J2", "GPIO" + _g)]
+for _ref, _name, _row, _g in BUTTONS:
+    NETS["BTN_" + _name] = [(_ref, "2"), (_row, "GPIO" + _g)]
     NETS["GND"].append((_ref, "1"))
 
 # ------------------------------------------------- pin positions on the sheet
@@ -247,15 +247,17 @@ def elbow(a, x, b):
 
 
 WIRES = {
-    "JOY_X": [[P("J5", "VRx"), P("J2", "GPIO4")]],
-    "JOY_Y": [[P("J5", "VRy"), P("J2", "GPIO5")]],
-    "TFT_CS": [elbow(P("J3", "CS"), 127.0, P("J2", "GPIO10"))],
-    "TFT_RST": [elbow(P("J3", "RESET"), 129.54, P("J2", "GPIO14"))],
-    "TFT_DC": [elbow(P("J3", "DC"), 124.46, P("J2", "GPIO9"))],
-    "TFT_MOSI": [elbow(P("J3", "SDI"), 134.62, P("J2", "GPIO11"))],
-    "TFT_SCK": [elbow(P("J3", "SCK"), 139.7, P("J2", "GPIO12"))],
-    "LRC": [[P("J1", "GPIO42"), P("J4", "LRC")]],
-    "BCLK": [[P("J1", "GPIO41"), P("J4", "BCLK")]],
+    "JOY_X": [[P("J5", "VRx"), P("J2", "GPIO6")]],
+    "JOY_Y": [[P("J5", "VRy"), P("J2", "GPIO7")]],
+    "TFT_CS": [[P("J3", "CS"), P("J2", "GPIO13")]],
+    "TFT_RST": [[P("J3", "RESET"), P("J2", "GPIO12")]],
+    "TFT_DC": [[P("J3", "DC"), P("J2", "GPIO11")]],
+    "TFT_MOSI": [[P("J3", "SDI"), P("J2", "GPIO10")]],
+    "TFT_SCK": [[P("J3", "SCK"), P("J2", "GPIO9")]],
+    "TFT_BL": [[P("J3", "LED"), P("J2", "GPIO46")]],
+    "LRC": [[P("J1", "GPIO48"), P("J4", "LRC")]],
+    "BCLK": [[P("J1", "GPIO47"), P("J4", "BCLK")]],
+    "DIN": [[P("J1", "GPIO21"), P("J4", "DIN")]],
     "SPK1": [[P("J6", "1"), P("J7", "1")]],
     "SPK2": [[P("J6", "2"), P("J7", "2")]],
     "BAT+": [[P("J8", "1"), P("Q1", "D")]],
@@ -268,8 +270,6 @@ WIRES = {
     "+5V": [[(129.54, 50.8), P("R4", "1")], [(144.78, 50.8), P("C8", "1")], [(157.48, 50.8), P("C9", "1")]],
     "+3V3": [], "GND": [],
 }
-for _ref, _name, _g, _x in BUTTONS:
-    WIRES["BTN_" + _name] = [elbow(P(_ref, "2"), _x, P("J2", "GPIO" + _g))]
 
 LABELS = []
 
@@ -282,11 +282,10 @@ def stub(net, ref, pin, dx):
 
 
 stub("JOY_SW", "J5", "SW", G)
-stub("JOY_SW", "J1", "GPIO1", G)
-stub("TFT_BL", "J3", "LED", G)
-stub("TFT_BL", "J1", "GPIO21", G)
-stub("DIN", "J2", "GPIO18", -7.62)
-stub("DIN", "J4", "DIN", -7.62)
+stub("JOY_SW", "J2", "GPIO15", -10.16)
+for _ref, _name, _row, _g in BUTTONS:
+    stub("BTN_" + _name, _ref, "2", G)
+    stub("BTN_" + _name, _row, "GPIO" + _g, G if _row == "J1" else -15.24)
 
 # Power symbols: (net, point, rotation), joined to the pin by the wire.
 SYMBOLS = []
@@ -333,8 +332,7 @@ x, y = P("J2", "3V3")
 power("+3V3", (x, y), (x - 10.16, y), (x - 10.16, y - G))
 x, y = P("J2", "5V")
 power("+5V", (x, y), (x - 5.08, y), (x - 5.08, y + G), rot=180)
-x, y = P("J3", "VCC")
-power("+5V", (x, y), (x + G, y), (x + G, y - G))
+WIRES["+5V"].append([P("J3", "VCC"), (P("J2", "5V")[0] - 5.08, P("J2", "5V")[1])])
 x, y = P("J4", "VIN")
 power("+5V", (x, y), (x - 5.08, y), (x - 5.08, y + G), rot=180)
 x, y = P("J5", "+5V")
@@ -346,14 +344,14 @@ FLAGS = [("+5V", (P("J2", "5V")[0] - 5.08, P("J2", "5V")[1]), 90),
          ("GND", (P("U2", "GND")[0] - G, P("U2", "GND")[1]), 90)]
 
 # Net names, on the wires
-LABELS += [("JOY_X", (99.06, P("J2", "GPIO4")[1])), ("JOY_Y", (99.06, P("J2", "GPIO5")[1])),
+LABELS += [("JOY_X", (99.06, P("J2", "GPIO6")[1])), ("JOY_Y", (99.06, P("J2", "GPIO7")[1])),
            ("LRC", (P("J4", "LRC")[0] - 7.62, AY)), ("BCLK", (P("J4", "BCLK")[0] - 7.62, AY + G)),
+           ("DIN", (P("J4", "DIN")[0] - 7.62, AY + 2 * G)),
            ("SPK1", (P("J7", "1")[0] - 5.08, P("J7", "1")[1])), ("SPK2", (P("J7", "2")[0] - 5.08, P("J7", "2")[1])),
            ("BAT+", (33.02, 38.1)), ("VBAT", (63.5, 38.1)), ("EN", (82.55, 50.8)),
            ("SW", (111.76, 38.1)), ("FB", (116.84, 55.88))]
-LABELS += [("BTN_" + n, (99.06, P("J2", "GPIO" + g)[1])) for _r, n, g, _x in BUTTONS]
-LABELS += [(n, (140.97, P("J2", "GPIO" + g)[1])) for n, g in
-           (("TFT_DC", "9"), ("TFT_CS", "10"), ("TFT_MOSI", "11"), ("TFT_SCK", "12"), ("TFT_RST", "14"))]
+LABELS += [(n, (128.27, P("J2", "GPIO" + g)[1])) for n, g in
+           (("TFT_BL", "46"), ("TFT_SCK", "9"), ("TFT_MOSI", "10"), ("TFT_DC", "11"), ("TFT_RST", "12"), ("TFT_CS", "13"))]
 
 
 # --------------------------------------------------------- check wiring ---
@@ -520,15 +518,16 @@ NOTES = [
      "Off, it disconnects the battery. Switch it off while USB is plugged in.", 175.26, 33.02, 1.27),
     ("Freenove ESP32-S3 WROOM", EX - 7.62, EY - 6.35, 1.8),
     ("USB", EX + 8.255, EY + 54.61, 1.27),
-    ("Joystick", 30.48, EY - 5.08, 1.8),
-    ("Powered from 3.3 V, although\nits pin is printed +5V", 20.32, 97.79, 1.27),
-    ("Buttons", 25.4, 104.14, 1.8),
-    ("No resistors needed:\nuse the ESP32's\nown pull-ups", 20.32, 113.03, 1.27),
-    ("Screen\n2.8 inch SPI, ILI9341", 63.5, SY + 15.24, 1.8),
-    ("VCC takes 5 V; the signals are 3.3 V.\nTouch and SDO are not used.", 63.5, SY + 21.59, 1.27),
+    ("Joystick", 30.48, EY, 1.8),
+    ("Powered from 3.3 V, although\nits pin is printed +5V", 20.32, 102.87, 1.27),
+    ("Buttons", 25.4, 110.49, 1.8),
+    ("No resistors needed:\nuse the ESP32's\nown pull-ups", 20.32, 119.38, 1.27),
+    ("OPTION shares GPIO 0 with\nthe board's BOOT button", 20.32, 153.67, 1.27),
+    ("Screen\n2.8 inch SPI, ILI9341", 99.06, SY + 12.7, 1.8),
+    ("VCC takes 5 V; the signals are 3.3 V.\nTouch and SDO are not used.", 99.06, SY + 19.05, 1.27),
     ("Amp MAX98357A", AX, AY - 5.08, 1.8),
     ("GPIO 38, 39, 40: SD card slot\non the ESP32-S3 board (games)", 187.96, 102.87, 1.27),
-    ("Two short wires from the amp's screw terminal to J6", 213.36, 133.35, 1.27),
+    ("Two short wires from the amp's screw terminal to J6", 213.36, 107.95, 1.27),
     ("C1 and C2 at the ESP32-S3 5V pin, C3 at the amp, C4 at the joystick", 193.04, 162.56, 1.27),
     ("Generated by pcb/generate_schematic.py", 20.32, 193.04, 1.27),
 ]

@@ -6,11 +6,13 @@ A battery-powered handheld built around a Freenove ESP32-S3 board, with a 2.8" c
 
 ## Breadboard version
 
-29 wires, no loose components, powered by USB. **[Printable build sheet](hardware/build-sheet.pdf)**: parts, step-by-step wiring and meter checks.
+13 wires, no loose components, powered by USB. The screen and amplifier plug straight into the ESP32-S3's own rows. **[Printable build sheet](hardware/build-sheet.pdf)**: parts, step-by-step wiring and meter checks.
 
 ![Breadboard layout](hardware/breadboard.png)
 
 ![Breadboard schematic](hardware/schematic.png)
+
+**Load the hardware test before plugging in the screen and amplifier.** On this layout the screen grounds GPIO 14 and the amplifier sits on the USB pins, so a program made for something else could damage the ESP32. Use only the USB-C port where the test's text appears.
 
 It uses two half-size breadboards, because the ESP32-S3 board is too wide for one. The battery supply is left out: its parts are too small for a breadboard.
 
@@ -53,21 +55,28 @@ This version adds power from 3 AA batteries.
 
 | GPIO | Goes to |
 |---|---|
-| 1 | Joystick SW (press) |
-| 4, 5 | Joystick VRx, VRy |
-| 6, 7 | Buttons A, B |
-| 15, 16, 8 | Buttons Start, Select, Option |
-| 9, 10 | Screen DC, CS |
-| 11, 12 | Screen SDI (MOSI), SCK |
-| 14, 21 | Screen RESET, LED (backlight) |
-| 41, 42, 18 | Amplifier BCLK, LRC, DIN |
+| 6, 7, 15 | Joystick VRx, VRy, SW (press) |
+| 42, 41 | Buttons A, B |
+| 1, 17, 0 | Buttons Start, Select, Option (0 is also the board's BOOT button) |
+| 13, 12, 11 | Screen CS, RESET, DC |
+| 10, 9, 46 | Screen SDI (MOSI), SCK, LED (backlight) |
+| 48, 47, 21 | Amplifier LRC, BCLK, DIN |
 | 38, 39, 40 | microSD slot, on the ESP32-S3 board |
+
+On the breadboard only, to save wires:
+
+| GPIO | Must be |
+|---|---|
+| 4, 5 | Low and high: they power the joystick (under 1 mA) |
+| 18, 19 | High: touch chip off, amplifier on |
+| 14 | **Never an output:** the screen's GND pin grounds it |
+| 3, 8, 16, 20 | Inputs: they touch unused screen and amplifier pins |
 
 Buttons connect to ground and use the ESP32's own pull-ups.
 
 ## Before you connect power
 
-- **Joystick:** power it from 3.3 V, even though its pin is printed "+5V".
+- **Joystick:** power it from 3.3 V, even though its pin is printed "+5V". On the breadboard, GPIO 5 does this.
 - **Screen:** VCC takes 5 V; the signals are 3.3 V. The pin order is the [MSP2807 module's](http://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU:MSP2807). Check it against the labels on yours.
 - **USB:** switch the battery off before plugging in USB.
 
