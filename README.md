@@ -2,7 +2,7 @@
 
 A battery-powered handheld built around a Freenove ESP32-S3 board, with a 2.8" color screen, a thumb joystick, five buttons and sound. For use with NES emulator.
 
-**Status:** design only. There is a breadboard version to build, and a schematic and layout for a circuit board. Neither has been built or tested on real hardware. There is no Retro-Go setup or case yet.
+**Status:** design only. There is a breadboard version to build, and a circuit board with a 3D-printed case. None of it has been built or tested on real hardware. There is no Retro-Go setup yet.
 
 ## Breadboard version
 
@@ -46,6 +46,32 @@ The layout passes KiCad's design rules check and matches the schematic. Check th
 [<img src="docs/pcb/schematic.png" alt="Schematic of the handheld game system" width="800">](docs/pcb/schematic.pdf)
 
 ([PDF](docs/pcb/schematic.pdf))
+
+## 3D-printed case
+
+| Front | Back | Parts |
+|---|---|---|
+| ![Case, front](docs/case/closed.png) | ![Case, back](docs/case/back.png) | ![Case, taken apart](docs/case/exploded.png) |
+
+97 × 160 × 31 mm, plus the joystick. The files to print are in [`case/stl`](case/stl): shell, bottom, battery door and five buttons. They print without supports, already lying the right way.
+
+**Measure your own parts before printing.** Only the screen's sizes come from its maker's drawing. The joystick, battery holder, speaker, amplifier and ESP32-S3 heights are estimates, marked `(m)` at the top of [`case/generate_case.py`](case/generate_case.py). Change them there and run it again; it checks that everything still fits.
+
+**Check the microSD slot before soldering the ESP32-S3 board.** The slot is on the back of that board, facing the circuit board 2.5 mm away. A card that slides out toward the USB or antenna end should be reachable with the case open. One that slides out toward a row of pins would be stuck.
+
+To put it together:
+
+1. Drop the buttons into the shell from inside and fix the speaker in its frame with thin double-sided tape.
+2. Connect the speaker, joystick and battery wires, plug in the screen, and lay the circuit board in the shell.
+3. Hold the screen's free end with two M3 × 6 screws. Don't tighten them hard: the glass is just above.
+4. Close the bottom with seven M3 × 16 screws. The battery door hooks in on one side and takes one M3 × 6 screw.
+
+To make the files again:
+
+```sh
+pip install manifold3d numpy pillow      # in a virtual environment
+python3 case/generate_case.py
+```
 
 ## Main parts
 
