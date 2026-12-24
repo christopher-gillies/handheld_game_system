@@ -2,7 +2,7 @@
 
 A battery-powered handheld built around a Freenove ESP32-S3 board, with a 2.8" color screen, a thumb joystick, five buttons and sound. For use with NES emulator.
 
-**Status:** design only. There is a breadboard version to build and a schematic for a circuit board. Neither has been built or tested on real hardware. There is no board layout, Retro-Go setup or case yet.
+**Status:** design only. There is a breadboard version to build, and a schematic and layout for a circuit board. Neither has been built or tested on real hardware. There is no Retro-Go setup or case yet.
 
 ## Breadboard version
 
@@ -31,9 +31,17 @@ sim/run.sh               # runs the logic and draws these screens without a boar
 
 It compiles, and its logic passes on a computer. It has not been run on the real board yet.
 
-## Circuit board schematic
+## Circuit board
 
-This version adds power from 3 AA batteries.
+This version adds power from 3 AA batteries. The board is 90 × 152.6 mm with two copper layers. The batteries go in the notch, behind the screen.
+
+| Front | Back |
+|---|---|
+| ![Front of the board](docs/pcb/front.png) | ![Back of the board](docs/pcb/back.png) |
+
+The screen plugs into a socket. The ESP32-S3 board (on the back) and the amplifier are soldered in by their own pins, the joystick connects with five wires, and the speaker's wires go into the amplifier's screw terminal.
+
+The layout passes KiCad's design rules check and matches the schematic. Check the module sizes and hole positions against your own parts before ordering one.
 
 [<img src="docs/pcb/schematic.png" alt="Schematic of the handheld game system" width="800">](docs/pcb/schematic.pdf)
 
@@ -88,13 +96,15 @@ python3 hardware/build_sheet.py    # the build sheet
 python3 hardware/check_wiring.py   # checks the breadboard and the test's pins against the KiCad schematic
 ```
 
-## Regenerating the KiCad schematic
+## Regenerating the KiCad files
 
-The schematic is written by a Python script for KiCad 9, which checks its own wiring before saving:
+Python scripts write the schematic and the board for KiCad 9. The schematic script checks its own wiring before saving. The board script needs numpy and gcc, and takes about half a minute:
 
 ```sh
 python3 pcb/generate_schematic.py
 kicad-cli sch erc pcb/handheld_game_system.kicad_sch
+python3 pcb/generate_pcb.py
+kicad-cli pcb drc --schematic-parity pcb/handheld_game_system.kicad_pcb
 ```
 
 ## Games

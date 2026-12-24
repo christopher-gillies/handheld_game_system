@@ -112,11 +112,11 @@ def numbered_by_position(sym):
 
 
 OWN = {
-    "ESP_Left": numbered_by_position(row_symbol("ESP_Left", ESP_L, "left", "Freenove ESP32-S3 WROOM, 3V3 row (socket), antenna end first")),
-    "ESP_Right": numbered_by_position(row_symbol("ESP_Right", ESP_R, "right", "Freenove ESP32-S3 WROOM, TX row (socket), antenna end first")),
+    "ESP_Left": numbered_by_position(row_symbol("ESP_Left", ESP_L, "left", "Freenove ESP32-S3 WROOM, 3V3 row (pins), antenna end first")),
+    "ESP_Right": numbered_by_position(row_symbol("ESP_Right", ESP_R, "right", "Freenove ESP32-S3 WROOM, TX row (pins), antenna end first")),
     "Screen": row_symbol("Screen", SCREEN, "right", "2.8 inch SPI screen, ILI9341, 240x320 (socket)"),
-    "Joystick": row_symbol("Joystick", JOYSTICK, "right", "Thumb joystick module (socket)"),
-    "Amp": row_symbol("Amp", AMP_MODULE, "left", "MAX98357A I2S amplifier module (socket)"),
+    "Joystick": row_symbol("Joystick", JOYSTICK, "right", "Thumb joystick module (5 wires)"),
+    "Amp": row_symbol("Amp", AMP_MODULE, "left", "MAX98357A I2S amplifier module (pins)"),
     "Power_Switch": row_symbol("Power_Switch", POWER_SWITCH, "right", "C&K JS202011AQN slide switch, one half used"),
     "TPS61023": boost_symbol(),
 }
@@ -135,6 +135,7 @@ def get_symbol(lib_id):
 # ref: (lib_id, value, footprint, LCSC, (x, y), rotation, mirror,
 #       {field: centre of its text relative to (x, y), or None to hide it})
 SOCKET = "Connector_PinSocket_2.54mm:PinSocket_1x%02d_P2.54mm_Vertical"
+PINS = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"      # the module's own pins, soldered in
 R0805, C0805 = "Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric"
 EX, EY = 157.48, 81.28               # J2 (3V3 row); J1 sits beside it
 AX, AY = 243.84, 116.84              # amp
@@ -146,21 +147,16 @@ BUTTONS = [("SW3", "A", "J1", "42"), ("SW4", "B", "J1", "41"), ("SW5", "START", 
            ("SW6", "SELECT", "J2", "17"), ("SW7", "OPTION", "J1", "0")]
 
 PARTS = {
-    "J2": ("handheld_game_system:ESP_Left", "ESP32-S3 left 1x20 F", SOCKET % 20, "",
+    "J2": ("handheld_game_system:ESP_Left", "ESP32-S3 left 1x20", PINS % 20, "",
            (EX, EY), 0, None, {"Reference": (1.27, -2.54), "Value": None}),
-    "J1": ("handheld_game_system:ESP_Right", "ESP32-S3 right 1x20 F", SOCKET % 20, "",
+    "J1": ("handheld_game_system:ESP_Right", "ESP32-S3 right 1x20", PINS % 20, "",
            (EX + 20.32, EY), 0, None, {"Reference": (-1.27, -2.54), "Value": None}),
-    "J3": ("handheld_game_system:Screen", "Screen 1x14 F", SOCKET % 14, "",
+    "J3": ("handheld_game_system:Screen", "Screen 1x14 F", SOCKET % 14, "C22373900",
            (SX, SY), 0, "x", {"Reference": (-1.27, 2.54), "Value": None}),
-    "J5": ("handheld_game_system:Joystick", "Joystick 1x5 F", SOCKET % 5, "",
+    "J5": ("handheld_game_system:Joystick", "Joystick 1x5 wires", PINS % 5, "",
            (40.64, EY + 2 * G), 0, None, {"Reference": (-1.27, -2.54), "Value": None}),
-    "J4": ("handheld_game_system:Amp", "Amp 1x7 F", SOCKET % 7, "C22373893",
+    "J4": ("handheld_game_system:Amp", "Amp 1x7", PINS % 7, "",
            (AX, AY), 0, None, {"Reference": (1.27, -2.54), "Value": None}),
-    "J6": ("Connector_Generic:Conn_01x02", "From amp 1x2 F", SOCKET % 2, "C22373888",
-           (246.38, 96.52), 0, "y", {"Reference": (0, -2.54), "Value": (0, 5.08)}),
-    "J7": ("Connector_Generic:Conn_01x02", "Speaker (JST PH)",
-           "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", "C131337",
-           (269.24, 96.52), 0, None, {"Reference": (0, -2.54), "Value": (-2.54, 5.08)}),
     "C1": ("Device:C", "100nF", C0805, "C49678", (195.58, 147.32), 0, None, UP),
     "C2": ("Device:C", "22uF", C0805, "C45783", (215.9, 147.32), 0, None, UP),
     "C3": ("Device:C", "22uF", C0805, "C45783", (246.38, 147.32), 0, None, UP),
@@ -202,8 +198,6 @@ NETS = {
     "LRC": [("J1", "GPIO48"), ("J4", "LRC")],
     "BCLK": [("J1", "GPIO47"), ("J4", "BCLK")],
     "DIN": [("J1", "GPIO21"), ("J4", "DIN")],
-    "SPK1": [("J6", "1"), ("J7", "1")],
-    "SPK2": [("J6", "2"), ("J7", "2")],
     "BAT+": [("J8", "1"), ("Q1", "D")],
     "VBAT": [("Q1", "S"), ("C7", "1"), ("SW2", "ON"), ("L1", "1"), ("U2", "VIN")],
     "EN": [("SW2", "COMMON"), ("U2", "EN")],
@@ -258,8 +252,6 @@ WIRES = {
     "LRC": [[P("J1", "GPIO48"), P("J4", "LRC")]],
     "BCLK": [[P("J1", "GPIO47"), P("J4", "BCLK")]],
     "DIN": [[P("J1", "GPIO21"), P("J4", "DIN")]],
-    "SPK1": [[P("J6", "1"), P("J7", "1")]],
-    "SPK2": [[P("J6", "2"), P("J7", "2")]],
     "BAT+": [[P("J8", "1"), P("Q1", "D")]],
     "VBAT": [[P("Q1", "S"), P("L1", "1")], [(58.42, 38.1), P("C7", "1")],
              [P("SW2", "ON"), (81.28, 48.26), (81.28, 38.1)],
@@ -347,7 +339,6 @@ FLAGS = [("+5V", (P("J2", "5V")[0] - 5.08, P("J2", "5V")[1]), 90),
 LABELS += [("JOY_X", (99.06, P("J2", "GPIO6")[1])), ("JOY_Y", (99.06, P("J2", "GPIO7")[1])),
            ("LRC", (P("J4", "LRC")[0] - 7.62, AY)), ("BCLK", (P("J4", "BCLK")[0] - 7.62, AY + G)),
            ("DIN", (P("J4", "DIN")[0] - 7.62, AY + 2 * G)),
-           ("SPK1", (P("J7", "1")[0] - 5.08, P("J7", "1")[1])), ("SPK2", (P("J7", "2")[0] - 5.08, P("J7", "2")[1])),
            ("BAT+", (33.02, 38.1)), ("VBAT", (63.5, 38.1)), ("EN", (82.55, 50.8)),
            ("SW", (111.76, 38.1)), ("FB", (116.84, 55.88))]
 LABELS += [(n, (128.27, P("J2", "GPIO" + g)[1])) for n, g in
@@ -513,7 +504,7 @@ for (ref, num), pp in sorted(pinpos.items()):
 # Notes and module outlines
 NOTES = [
     ("Handheld game system: ESP32-S3 with 2.8 inch screen", 20.32, 22.86, 3.0),
-    ("The ESP32-S3 board, screen, joystick and amplifier plug into sockets. For use with NES emulator.", 20.32, 27.94, 1.5),
+    ("The screen plugs in; the ESP32-S3 board and amplifier are soldered in by their pins; the joystick has five wires. For use with NES emulator.", 20.32, 27.94, 1.5),
     ("Battery power: Q1 blocks a reversed battery, U2 makes a steady 5 V from 4.5 V down to about 2.5 V.\n"
      "Off, it disconnects the battery. Switch it off while USB is plugged in.", 175.26, 33.02, 1.27),
     ("Freenove ESP32-S3 WROOM", EX - 7.62, EY - 6.35, 1.8),
@@ -527,7 +518,7 @@ NOTES = [
     ("VCC takes 5 V; the signals are 3.3 V.\nTouch and SDO are not used.", 99.06, SY + 19.05, 1.27),
     ("Amp MAX98357A", AX, AY - 5.08, 1.8),
     ("GPIO 38, 39, 40: SD card slot\non the ESP32-S3 board (games)", 187.96, 102.87, 1.27),
-    ("Two short wires from the amp's screw terminal to J6", 213.36, 107.95, 1.27),
+    ("The speaker's two wires go into the amp's own screw terminal", 213.36, 107.95, 1.27),
     ("C1 and C2 at the ESP32-S3 5V pin, C3 at the amp, C4 at the joystick", 193.04, 162.56, 1.27),
     ("Generated by pcb/generate_schematic.py", 20.32, 193.04, 1.27),
 ]
@@ -540,7 +531,7 @@ items.append(["rectangle", ["start", EX + 6.35, EY + 49.53], ["end", EX + 13.97,
 sch = ["kicad_sch", ["version", "20250114"], ["generator", Q("generate_schematic.py")],
        ["generator_version", Q("9.0")], ["uuid", Q(ROOT_UUID)], ["paper", Q("A4")],
        ["title_block", ["title", Q("Handheld game system")],
-        ["comment", 1, Q("Plug-in version: ESP32-S3, screen, joystick and amplifier modules")]],
+        ["comment", 1, Q("Made from ESP32-S3, screen, joystick and amplifier modules")]],
        ["lib_symbols"] + list(lib_syms.values())]
 sch += items
 sch += [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]], ["embedded_fonts", "no"]]

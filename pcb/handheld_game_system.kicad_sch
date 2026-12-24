@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "Handheld game system")
-		(comment 1 "Plug-in version: ESP32-S3, screen, joystick and amplifier modules")
+		(comment 1 "Made from ESP32-S3, screen, joystick and amplifier modules")
 	)
 	(lib_symbols
 		(symbol "handheld_game_system:ESP_Left"
@@ -54,7 +54,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Freenove ESP32-S3 WROOM, 3V3 row (socket), antenna end first"
+			(property "Description" "Freenove ESP32-S3 WROOM, 3V3 row (pins), antenna end first"
 				(at 0 0 0)
 				(effects
 					(font
@@ -486,7 +486,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Freenove ESP32-S3 WROOM, TX row (socket), antenna end first"
+			(property "Description" "Freenove ESP32-S3 WROOM, TX row (pins), antenna end first"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1242,7 +1242,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Thumb joystick module (socket)"
+			(property "Description" "Thumb joystick module (5 wires)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1404,7 +1404,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "MAX98357A I2S amplifier module (socket)"
+			(property "Description" "MAX98357A I2S amplifier module (pins)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1547,148 +1547,6 @@
 						)
 					)
 					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Connector_Generic:Conn_01x02"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "J"
-				(at 0 2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Conn_01x02"
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "connector"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "Conn_01x02_1_1"
-				(rectangle
-					(start -1.27 1.27)
-					(end 1.27 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(rectangle
-					(start -1.27 0.127)
-					(end 0 -0.127)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -1.27 -2.413)
-					(end 0 -2.667)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3636,7 +3494,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-S3 left 1x20 F"
+		(property "Value" "ESP32-S3 left 1x20"
 			(at 157.48 81.28 0)
 			(effects
 				(font
@@ -3645,7 +3503,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical"
 			(at 157.48 81.28 0)
 			(effects
 				(font
@@ -3663,7 +3521,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Freenove ESP32-S3 WROOM, 3V3 row (socket), antenna end first"
+		(property "Description" "Freenove ESP32-S3 WROOM, 3V3 row (pins), antenna end first"
 			(at 157.48 81.28 0)
 			(effects
 				(font
@@ -3767,7 +3625,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-S3 right 1x20 F"
+		(property "Value" "ESP32-S3 right 1x20"
 			(at 177.8 81.28 0)
 			(effects
 				(font
@@ -3776,7 +3634,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical"
 			(at 177.8 81.28 0)
 			(effects
 				(font
@@ -3794,7 +3652,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Freenove ESP32-S3 WROOM, TX row (socket), antenna end first"
+		(property "Description" "Freenove ESP32-S3 WROOM, TX row (pins), antenna end first"
 			(at 177.8 81.28 0)
 			(effects
 				(font
@@ -3935,7 +3793,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C22373900"
 			(at 111.76 129.54 0)
 			(effects
 				(font
@@ -4012,7 +3870,7 @@
 				)
 			)
 		)
-		(property "Value" "Joystick 1x5 F"
+		(property "Value" "Joystick 1x5 wires"
 			(at 40.64 86.36 0)
 			(effects
 				(font
@@ -4021,7 +3879,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
 			(at 40.64 86.36 0)
 			(effects
 				(font
@@ -4039,7 +3897,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thumb joystick module (socket)"
+		(property "Description" "Thumb joystick module (5 wires)"
 			(at 40.64 86.36 0)
 			(effects
 				(font
@@ -4098,7 +3956,7 @@
 				)
 			)
 		)
-		(property "Value" "Amp 1x7 F"
+		(property "Value" "Amp 1x7"
 			(at 243.84 116.84 0)
 			(effects
 				(font
@@ -4107,7 +3965,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
 			(at 243.84 116.84 0)
 			(effects
 				(font
@@ -4125,7 +3983,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "MAX98357A I2S amplifier module (socket)"
+		(property "Description" "MAX98357A I2S amplifier module (pins)"
 			(at 243.84 116.84 0)
 			(effects
 				(font
@@ -4134,7 +3992,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C22373893"
+		(property "LCSC" ""
 			(at 243.84 116.84 0)
 			(effects
 				(font
@@ -4168,159 +4026,6 @@
 			(project "handheld_game_system"
 				(path "/1ef3d1e9-da06-5a01-82ce-f4664c2e75a2"
 					(reference "J4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
-		(at 246.38 96.52 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "1ab146b0-5682-52cc-952c-e311b4efd286")
-		(property "Reference" "J6"
-			(at 246.38 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "From amp 1x2 F"
-			(at 246.38 101.6 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical"
-			(at 246.38 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 246.38 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 246.38 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C22373888"
-			(at 246.38 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "06eab1d2-c67c-59a2-96bc-792fd180f2a1")
-		)
-		(pin "2"
-			(uuid "cdeb0f83-4f10-52f0-b7b6-9850968a5ce7")
-		)
-		(instances
-			(project "handheld_game_system"
-				(path "/1ef3d1e9-da06-5a01-82ce-f4664c2e75a2"
-					(reference "J6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
-		(at 269.24 96.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b56b3ecc-e9e0-513b-8355-e4027da0c2d1")
-		(property "Reference" "J7"
-			(at 269.24 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Speaker (JST PH)"
-			(at 266.7 101.6 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
-			(at 269.24 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 269.24 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 269.24 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C131337"
-			(at 269.24 96.52 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "793d3776-bfc4-5d0c-8145-05ebee8bc4b3")
-		)
-		(pin "2"
-			(uuid "376da994-7f95-50e9-aa68-e1325804fd5e")
-		)
-		(instances
-			(project "handheld_game_system"
-				(path "/1ef3d1e9-da06-5a01-82ce-f4664c2e75a2"
-					(reference "J7")
 					(unit 1)
 				)
 			)
@@ -7309,50 +7014,6 @@
 	)
 	(wire
 		(pts
-			(xy 251.46 96.52)
-			(xy 259.08 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "30bef126-a912-553b-bab0-4343cb9314a1")
-	)
-	(wire
-		(pts
-			(xy 259.08 96.52)
-			(xy 264.16 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "59183691-20a7-5e45-8ebd-ed46e5df54f2")
-	)
-	(wire
-		(pts
-			(xy 251.46 99.06)
-			(xy 259.08 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "115dc150-c6d7-5047-84d4-8ecdc4693313")
-	)
-	(wire
-		(pts
-			(xy 259.08 99.06)
-			(xy 264.16 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "77cfb45d-ccbf-5b68-adc0-de75d96338df")
-	)
-	(wire
-		(pts
 			(xy 30.48 38.1)
 			(xy 33.02 38.1)
 		)
@@ -8412,28 +8073,6 @@
 		)
 		(uuid "e346222c-8c3a-51e9-b4d1-743aa89be76d")
 	)
-	(label "SPK1"
-		(at 259.08 96.52 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "13b818af-377e-5867-a8d9-94495b561fb1")
-	)
-	(label "SPK2"
-		(at 259.08 99.06 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "63279519-684e-5c46-ab2c-8fcab492ef2e")
-	)
 	(label "BAT+"
 		(at 33.02 38.1 0)
 		(fields_autoplaced yes)
@@ -8690,7 +8329,7 @@
 		)
 		(uuid "b0358148-a2cc-5d4c-8e96-60aec8f054c0")
 	)
-	(text "The ESP32-S3 board, screen, joystick and amplifier plug into sockets. For use with NES emulator."
+	(text "The screen plugs in; the ESP32-S3 board and amplifier are soldered in by their pins; the joystick has five wires. For use with NES emulator."
 		(exclude_from_sim no)
 		(at 20.32 27.94 0)
 		(effects
@@ -8833,7 +8472,7 @@
 		)
 		(uuid "9eb56653-b4b3-5006-90d4-025bda8106c1")
 	)
-	(text "Two short wires from the amp's screw terminal to J6"
+	(text "The speaker's two wires go into the amp's own screw terminal"
 		(exclude_from_sim no)
 		(at 213.36 107.95 0)
 		(effects

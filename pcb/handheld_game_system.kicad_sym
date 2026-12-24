@@ -47,7 +47,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Freenove ESP32-S3 WROOM, 3V3 row (socket), antenna end first"
+		(property "Description" "Freenove ESP32-S3 WROOM, 3V3 row (pins), antenna end first"
 			(at 0 0 0)
 			(effects
 				(font
@@ -479,7 +479,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Freenove ESP32-S3 WROOM, TX row (socket), antenna end first"
+		(property "Description" "Freenove ESP32-S3 WROOM, TX row (pins), antenna end first"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1235,7 +1235,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Thumb joystick module (socket)"
+		(property "Description" "Thumb joystick module (5 wires)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1397,7 +1397,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "MAX98357A I2S amplifier module (socket)"
+		(property "Description" "MAX98357A I2S amplifier module (pins)"
 			(at 0 0 0)
 			(effects
 				(font
